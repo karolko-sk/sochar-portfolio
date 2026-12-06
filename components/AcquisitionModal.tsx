@@ -42,11 +42,19 @@ export const AcquisitionModal: React.FC<AcquisitionModalProps> = ({
     const mailto = `mailto:atelier@viktormarek.cz?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setGeneratedMailto(mailto);
 
-    // Attempt to open native email client
+    // Attempt to open native email client; confirmation UI exposes a manual mailto fallback link.
     try {
       window.location.href = mailto;
-    } catch {
-      // Browser popup restriction fallback
+    } catch (error: unknown) {
+      const reason =
+        error instanceof Error
+          ? `${error.name}: ${error.message.replace(/mailto:[^\s'"]+/gi, 'mailto:[redacted]')}`
+          : 'Unknown navigation error';
+      console.warn('Automatic mailto navigation blocked; manual fallback link remains available.', {
+        artworkCode: artwork.code,
+        inquiryType,
+        reason,
+      });
     }
 
     setTimeout(() => {

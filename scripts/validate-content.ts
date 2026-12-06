@@ -1,5 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { ZodError } from 'zod';
+import { pathExists } from '../lib/fs-utils.ts';
 import {
   ArtworkSchema,
   ExhibitionSchema,
@@ -7,13 +9,14 @@ import {
   SiteSettingsSchema,
 } from '../lib/schemas.ts';
 
-async function pathExists(filePath: string): Promise<boolean> {
-  try {
-    await fs.access(filePath);
-    return true;
-  } catch {
-    return false;
+function formatValidationError(err: unknown): unknown {
+  if (err instanceof ZodError) {
+    return err.issues;
   }
+  if (err instanceof Error) {
+    return err.message;
+  }
+  return String(err);
 }
 
 async function validateAllContent() {
@@ -64,11 +67,11 @@ async function validateAllContent() {
 
     for (const { file, content } of artworkRecords) {
       try {
-        const raw = JSON.parse(content);
-        ArtworkSchema.parse(raw);
-        console.log(`  ✓ [ARTWORK] ${file} (${raw.title}) -> Valid`);
-      } catch (err: any) {
-        console.error(`  ❌ [ARTWORK_SCHEMA_ERROR] in ${file}:`, err.errors || err.message);
+        const raw: unknown = JSON.parse(content);
+        const artwork = ArtworkSchema.parse(raw);
+        console.log(`  ✓ [ARTWORK] ${file} (${artwork.title}) -> Valid`);
+      } catch (err: unknown) {
+        console.error(`  ❌ [ARTWORK_SCHEMA_ERROR] in ${file}:`, formatValidationError(err));
         errorsCount++;
       }
     }
@@ -92,11 +95,11 @@ async function validateAllContent() {
 
     for (const { file, content } of exhibitionRecords) {
       try {
-        const raw = JSON.parse(content);
-        ExhibitionSchema.parse(raw);
-        console.log(`  ✓ [EXHIBITION] ${file} (${raw.title}) -> Valid`);
-      } catch (err: any) {
-        console.error(`  ❌ [EXHIBITION_SCHEMA_ERROR] in ${file}:`, err.errors || err.message);
+        const raw: unknown = JSON.parse(content);
+        const exhibition = ExhibitionSchema.parse(raw);
+        console.log(`  ✓ [EXHIBITION] ${file} (${exhibition.title}) -> Valid`);
+      } catch (err: unknown) {
+        console.error(`  ❌ [EXHIBITION_SCHEMA_ERROR] in ${file}:`, formatValidationError(err));
         errorsCount++;
       }
     }
@@ -110,11 +113,11 @@ async function validateAllContent() {
     const profilePath = path.join(settingsDir, 'artist-profile.json');
     if (await pathExists(profilePath)) {
       try {
-        const raw = JSON.parse(await fs.readFile(profilePath, 'utf8'));
+        const raw: unknown = JSON.parse(await fs.readFile(profilePath, 'utf8'));
         ArtistProfileSchema.parse(raw);
         console.log(`  ✓ [SINGLETON] artist-profile.json -> Valid`);
-      } catch (err: any) {
-        console.error(`  ❌ [PROFILE_SCHEMA_ERROR]:`, err.errors || err.message);
+      } catch (err: unknown) {
+        console.error(`  ❌ [PROFILE_SCHEMA_ERROR]:`, formatValidationError(err));
         errorsCount++;
       }
     }
@@ -123,11 +126,11 @@ async function validateAllContent() {
     const settingsPath = path.join(settingsDir, 'site-settings.json');
     if (await pathExists(settingsPath)) {
       try {
-        const raw = JSON.parse(await fs.readFile(settingsPath, 'utf8'));
+        const raw: unknown = JSON.parse(await fs.readFile(settingsPath, 'utf8'));
         SiteSettingsSchema.parse(raw);
         console.log(`  ✓ [SINGLETON] site-settings.json -> Valid`);
-      } catch (err: any) {
-        console.error(`  ❌ [SETTINGS_SCHEMA_ERROR]:`, err.errors || err.message);
+      } catch (err: unknown) {
+        console.error(`  ❌ [SETTINGS_SCHEMA_ERROR]:`, formatValidationError(err));
         errorsCount++;
       }
     }
@@ -141,7 +144,7 @@ async function validateAllContent() {
   }
 }
 
-validateAllContent().catch((err) => {
+validateAllContent().catch((err: unknown) => {
   console.error('Fatal error during content validation:', err);
   process.exit(1);
 });
