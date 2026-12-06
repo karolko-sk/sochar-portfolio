@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { ZodError } from 'zod';
+import { pathExists } from '../lib/fs-utils.ts';
 import {
   ArtworkSchema,
   ExhibitionSchema,
@@ -16,15 +17,6 @@ function formatValidationError(err: unknown): unknown {
     return err.message;
   }
   return String(err);
-}
-
-async function pathExists(filePath: string): Promise<boolean> {
-  try {
-    await fs.access(filePath);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 async function validateAllContent() {

@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { pathExists } from '@/lib/fs-utils';
 import {
   Artwork,
   ArtworkSchema,
@@ -17,15 +18,6 @@ import {
   SEED_SITE_SETTINGS,
 } from '@/lib/seed-data';
 
-async function pathExists(filePath: string): Promise<boolean> {
-  try {
-    await fs.access(filePath);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export async function getArtworks(): Promise<Artwork[]> {
   try {
     const artworksDir = path.join(process.cwd(), 'content', 'artworks');
@@ -34,10 +26,10 @@ export async function getArtworks(): Promise<Artwork[]> {
       const files = dirEntries.filter((f) => f.endsWith('.json'));
       if (files.length > 0) {
         // Asynchronously batch file reads outside the loop
-        const records = await Promise.all(
+        const records: unknown[] = await Promise.all(
           files.map(async (file) => {
             const raw = await fs.readFile(path.join(artworksDir, file), 'utf-8');
-            return JSON.parse(raw);
+            return JSON.parse(raw) as unknown;
           })
         );
         const list: Artwork[] = records.map((json) => ArtworkSchema.parse(json));
@@ -65,10 +57,10 @@ export async function getExhibitions(): Promise<Exhibition[]> {
       const files = dirEntries.filter((f) => f.endsWith('.json'));
       if (files.length > 0) {
         // Asynchronously batch file reads outside the loop
-        const records = await Promise.all(
+        const records: unknown[] = await Promise.all(
           files.map(async (file) => {
             const raw = await fs.readFile(path.join(exhibitionsDir, file), 'utf-8');
-            return JSON.parse(raw);
+            return JSON.parse(raw) as unknown;
           })
         );
         const list: Exhibition[] = records.map((json) => ExhibitionSchema.parse(json));
@@ -90,7 +82,8 @@ export async function getArtistProfile(): Promise<ArtistProfile | null> {
     const profilePath = path.join(process.cwd(), 'content', 'settings', 'artist-profile.json');
     if (await pathExists(profilePath)) {
       const raw = await fs.readFile(profilePath, 'utf-8');
-      return ArtistProfileSchema.parse(JSON.parse(raw));
+      const parsed: unknown = JSON.parse(raw);
+      return ArtistProfileSchema.parse(parsed);
     }
   } catch (error) {
     console.warn('Filesystem read failed, using seed profile fallback:', error);
@@ -104,7 +97,8 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
     const settingsPath = path.join(process.cwd(), 'content', 'settings', 'site-settings.json');
     if (await pathExists(settingsPath)) {
       const raw = await fs.readFile(settingsPath, 'utf-8');
-      return SiteSettingsSchema.parse(JSON.parse(raw));
+      const parsed: unknown = JSON.parse(raw);
+      return SiteSettingsSchema.parse(parsed);
     }
   } catch (error) {
     console.warn('Filesystem read failed, using seed settings fallback:', error);
