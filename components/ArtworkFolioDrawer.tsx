@@ -8,11 +8,6 @@ import {
   CheckCircle2,
   Clock,
   Landmark,
-  Scale,
-  Ruler,
-  Calendar,
-  Sparkles,
-  MapPin,
   ChevronRight,
 } from 'lucide-react';
 import { Artwork } from '@/types';
