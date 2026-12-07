@@ -1,5 +1,5 @@
 import React from 'react';
-import { Maximize2, Video, CheckCircle2, Clock, Landmark } from 'lucide-react';
+import { Maximize2 } from 'lucide-react';
 import { Artwork } from '@/types';
 
 interface ArtworkCardProps {
@@ -13,26 +13,23 @@ export const ArtworkCard: React.FC<ArtworkCardProps> = ({
   onOpen,
   onQuickInquire,
 }) => {
-  const getStatusBadge = () => {
+  const getStatusLabel = () => {
     switch (artwork.status) {
       case 'available':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-medium tracking-wide uppercase bg-[#EBF2EF] text-[#2D4F44] border border-[#2D4F44]/20">
-            <CheckCircle2 className="w-3 h-3 text-[#2D4F44]" />
+          <span className="text-[11px] font-medium tracking-wider uppercase text-[#2D4F44]">
             K dispozici
           </span>
         );
       case 'reserved':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-medium tracking-wide uppercase bg-[#FFF7ED] text-[#9A3412] border border-[#9A3412]/20">
-            <Clock className="w-3 h-3 text-[#9A3412]" />
+          <span className="text-[11px] font-medium tracking-wider uppercase text-[#9A3412]">
             Rezervováno
           </span>
         );
       case 'sold':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-medium tracking-wide uppercase bg-[#F4F2EE] text-[#666560] border border-[#D4D0C5]">
-            <Landmark className="w-3 h-3 text-[#666560]" />
+          <span className="text-[11px] font-medium tracking-wider uppercase text-[#666560]">
             V soukromé sbírce
           </span>
         );
@@ -62,19 +59,6 @@ export const ArtworkCard: React.FC<ArtworkCardProps> = ({
           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
         />
 
-        {/* Video / 360 Indicator if available */}
-        {artwork.videoUrl && (
-          <div className="absolute top-3 right-3 px-2 py-1 bg-[#FAF9F6] text-[#121214] border border-[#E5E2DA] text-[10px] uppercase tracking-wider flex items-center gap-1">
-            <Video className="w-3 h-3 text-[#121214]" />
-            <span>Video loop</span>
-          </div>
-        )}
-
-        {/* Code watermark */}
-        <div className="absolute bottom-3 left-3 text-[10px] uppercase tracking-widest text-white/90 drop-shadow-sm font-mono">
-          {artwork.code}
-        </div>
-
         {/* Full-frame native button overlay: single interactive control covering image without clickable div or nested buttons */}
         <button
           type="button"
@@ -95,7 +79,7 @@ export const ArtworkCard: React.FC<ArtworkCardProps> = ({
           <span className="text-[11px] uppercase tracking-wider text-[#63615B]">
             {artwork.year} · {getCategoryLabel(artwork.category)}
           </span>
-          {getStatusBadge()}
+          {getStatusLabel()}
         </div>
 
         <h3 className="font-serif-sculpture text-xl text-[#121214] line-clamp-1">
