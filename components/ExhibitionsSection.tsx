@@ -11,6 +11,14 @@ interface ExhibitionsSectionProps {
 // YYYY-MM-DD -> YYYYMMDD for ICS VALUE=DATE tokens
 const toIcsDate = (d: string): string => d.replace(/-/g, '');
 
+// RFC 5545 Section 3.3.11 TEXT escaping: prevents CRLF/property injection
+const escapeIcsText = (value: string): string =>
+  value
+    .replace(/\\/g, '\\\\')
+    .replace(/\r\n|\r|\n/g, '\\n')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,');
+
 // RFC 5545: DTEND;VALUE=DATE is non-inclusive, so a multi-day exhibition
 // ending on N must be serialized as N + 1 day. UTC math avoids DST shifts.
 const addOneDay = (isoDate: string): string => {
@@ -52,9 +60,9 @@ export const ExhibitionsSection: React.FC<ExhibitionsSectionProps> = ({
     }
 
     icsLines.push(
-      `SUMMARY:${exhibition.title} · Výstava MgA. Viktor Marek`,
-      `DESCRIPTION:${exhibition.description.replace(/\n/g, ' ')} (Kurátor: ${exhibition.curator})`,
-      `LOCATION:${exhibition.venue}, ${exhibition.city}`,
+      `SUMMARY:${escapeIcsText(exhibition.title)} · Výstava MgA. Viktor Marek`,
+      `DESCRIPTION:${escapeIcsText(exhibition.description)} (Kurátor: ${escapeIcsText(exhibition.curator)})`,
+      `LOCATION:${escapeIcsText(exhibition.venue)}\\, ${escapeIcsText(exhibition.city)}`,
       'STATUS:CONFIRMED',
       'END:VEVENT',
       'END:VCALENDAR'
